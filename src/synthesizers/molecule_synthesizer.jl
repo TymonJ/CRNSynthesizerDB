@@ -2,6 +2,7 @@ function synthesize_molecules(
         atoms::Vector{Atom}, settings::SynthesizerSettings
 )::Vector{Molecule}
     grammar = SMILES_grammar(atoms; settings = settings)
+    apply_pcfg!(grammar, settings)
     iterator = get_iterator(settings, grammar, :molecule)
 
     candidates = Vector{Molecule}()

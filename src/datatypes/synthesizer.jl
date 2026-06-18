@@ -8,6 +8,7 @@ end
     BreadthFirst
     DepthFirst
     BottomUp
+    MostLikelyFirst
 end
 
 struct SynthesizerSettings
@@ -55,6 +56,19 @@ function get_iterator(
             grammar, starting_symbol, max_depth = settings.max_depth)
         BottomUp => return BUIterator(
             grammar, starting_symbol, max_depth = settings.max_depth)
+        MostLikelyFirst => begin
+            HerbGrammar.isprobabilistic(grammar) || error(
+                "MostLikelyFirst requires a probabilistic grammar — call " *
+                "apply_pcfg!(grammar, settings) before get_iterator."
+            )
+            length(grammar.log_probabilities) == length(grammar.rules) || error(
+                "Grammar has $(length(grammar.rules)) rules but " *
+                "$(length(grammar.log_probabilities)) log_probabilities — " *
+                "was add_rule! called after apply_pcfg!?"
+            )
+            return HerbSearch.MLFSIterator(
+                grammar, starting_symbol, max_depth = settings.max_depth)
+        end
     end
 end
 

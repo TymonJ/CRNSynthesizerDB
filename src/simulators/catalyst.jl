@@ -117,7 +117,7 @@ function catalyst_cost_function(problem::ProblemDefinition)
     return (species_names, L2Loss(problem.time_data, Array(combined_data')))
 end
 
-function score(network, problem)
+function score(network, problem; db=nothing, λ_db::Float64=0.0)
     num_species = count_species(network)
     num_reactions = count_reactions(network)
 
@@ -129,5 +129,8 @@ function score(network, problem)
         bonds_changed_score += bonds_changed(reaction)
     end
 
-    return objective * (num_species + num_reactions + bonds_changed_score)
+    db_term = (db === nothing || λ_db == 0.0) ? 0.0 :
+              λ_db * (1.0 - network_similarity(network, db))
+
+    return objective * (num_species + num_reactions + bonds_changed_score + db_term)
 end

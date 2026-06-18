@@ -48,3 +48,41 @@ function SMILES_grammar(
 
     return grammar
 end
+
+"""
+    building_block_grammar(atoms, blocks; fallback=true, settings=…)
+
+Molecule-synthesis grammar whose `:molecule` non-terminal includes one
+terminal-literal rule per `Molecule` in `blocks` (the USPTO-derived building-
+block vocabulary).
+
+  - `fallback=true` — union with `SMILES_grammar(atoms; settings)`. The
+    search can either pick a building-block terminal or fall back to
+    atom-level chain construction. ValidSMILES + ordering constraints from
+    `SMILES_grammar` remain active for the chain path; the block rules are
+    leaves so the constraints don't touch them.
+  - `fallback=false` — pure-vocabulary mode. The grammar contains only
+    `:molecule = <block>` rules. The search picks one block per program; no
+    atom-level fallback. Lighter grammar but molecules outside the vocabulary
+    are unreachable.
+
+`interpret_molecule` already returns `rule` directly when `rule isa Molecule`
+(`src/interpreters/molecule_interpreter.jl`), so no interpreter changes are
+needed regardless of mode.
+"""
+function building_block_grammar(
+        atoms::Vector{Atom},
+        blocks::Vector{Molecule};
+        fallback::Bool = true,
+        settings::SynthesizerSettings = SynthesizerSettings()
+)
+    grammar = fallback ?
+        SMILES_grammar(atoms; settings = settings) :
+        ContextSensitiveGrammar()
+
+    for bb in blocks
+        add_rule!(grammar, :(molecule = $bb))
+    end
+
+    return grammar
+end
