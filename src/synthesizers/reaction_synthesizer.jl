@@ -3,6 +3,7 @@ function synthesize_reactions(
         atoms::Vector{Atom}, settings::SynthesizerSettings
 )::Vector{Reaction}
     grammar = reaction_grammar(atoms; settings = settings)
+    apply_pcfg!(grammar, settings)
     iterator = get_iterator(settings, grammar, :reaction)
 
     candidates = Vector{Reaction}()
@@ -28,6 +29,7 @@ function synthesize_reactions(
         molecules::Vector{Molecule}, settings::SynthesizerSettings
 )::Vector{Reaction}
     grammar = reaction_grammar(molecules; settings = settings)
+    apply_pcfg!(grammar, settings)
     iterator = get_iterator(settings, grammar, :reaction)
 
     candidates = Vector{Reaction}()
